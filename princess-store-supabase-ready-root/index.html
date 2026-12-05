@@ -205,7 +205,7 @@ function placeholder(hex, variant){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300"><rect width="240" height="300" fill="'+bgs[variant%3]+'"/><circle cx="120" cy="38" r="16" fill="#e9cdb8"/>'+body+'</svg>';
   return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
-const colorImgs = (p, ci) => {const c=(p.colors||[])[ci]; const a=(c&&c[2])||p.images; const list=a&&a.length?[...a]:[0,1,2].map(i=>placeholder(c?c[1]:"#999",i)); if(ci===0&&p.main_image){return [p.main_image,...list.filter(u=>u!==p.main_image)];} return list;};
+const colorImgs = (p, ci) => {const c=(p.colors||[])[ci]; const a=(c&&c[2])||p.images; return a&&a.length?[...a]:[0,1,2].map(i=>placeholder(c?c[1]:"#999",i));};
 const cartImg = it => {const p=PRODUCTS.find(x=>x.id===it.id); if(!p) return it.img||""; if(it.img) return it.img; const ci=Math.max(0,(p.colors||[]).findIndex(k=>k[0]===it.color)); return colorImgs(p,ci)[0];};
 
 /* السلة */
@@ -214,7 +214,7 @@ try{ cart = JSON.parse(localStorage.getItem("princess-cart-v2")||"[]"); }catch(e
 const save = () => { try{ localStorage.setItem("princess-cart-v2",JSON.stringify(cart)); }catch(e){} };
 const codeOf = c => c.code || (PRODUCTS.find(x=>x.id===c.id)||{}).code || "";
 const sel = {}; // اختيار اللون والمقاس لكل منتج
-PRODUCTS.forEach(p=>sel[p.id]={color:0,size:0,img:0,opt:0});
+PRODUCTS.forEach(p=>{const mainColor=Math.max(0,(p.colors||[]).findIndex(c=>Array.isArray(c[2])&&c[2].includes(p.main_image)));sel[p.id]={color:mainColor,size:0,img:0,opt:0};});
 let activeCat="الكل";
 function renderCats(){
   $("cats").innerHTML=["الكل",...CATEGORIES].map(c=>`<button class="cat" data-c="${esc(c)}" aria-pressed="${c===activeCat}">${esc(c)}</button>`).join("");
