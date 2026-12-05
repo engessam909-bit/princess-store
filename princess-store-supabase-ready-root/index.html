@@ -183,7 +183,7 @@ const SUPABASE_URL = "https://hgldsbdquwrsviozocri.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_R2Uw5ekd4dXA_rZOij-_MQ_kk027cHL";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 try {
-  const { data, error } = await supabase.from("products").select("*").eq("active", true).order("sort_order", {ascending:true}).order("created_at", {ascending:false});
+  const { data, error } = await supabase.from("products").select("*").eq("active", true).order("created_at", {ascending:false}).order("sort_order", {ascending:true});
   if (!error && Array.isArray(data) && data.length) {
     PRODUCTS = data.map(p => ({...p, desc:p.description || "", colors:p.colors || [], sizes:p.sizes || [], options:p.options || null, images:p.images || []}));
   } else if (error) console.warn("Supabase products unavailable; using built-in products", error.message);
@@ -205,7 +205,7 @@ function placeholder(hex, variant){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300"><rect width="240" height="300" fill="'+bgs[variant%3]+'"/><circle cx="120" cy="38" r="16" fill="#e9cdb8"/>'+body+'</svg>';
   return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
-const colorImgs = (p, ci) => {const c=(p.colors||[])[ci]; const a=(c&&c[2])||p.images; return a&&a.length?a:[0,1,2].map(i=>placeholder(c?c[1]:"#999",i));};
+const colorImgs = (p, ci) => {const c=(p.colors||[])[ci]; const a=(c&&c[2])||p.images; const list=a&&a.length?[...a]:[0,1,2].map(i=>placeholder(c?c[1]:"#999",i)); if(ci===0&&p.main_image){return [p.main_image,...list.filter(u=>u!==p.main_image)];} return list;};
 const cartImg = it => {const p=PRODUCTS.find(x=>x.id===it.id); if(!p) return it.img||""; if(it.img) return it.img; const ci=Math.max(0,(p.colors||[]).findIndex(k=>k[0]===it.color)); return colorImgs(p,ci)[0];};
 
 /* السلة */
